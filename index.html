@@ -1,0 +1,63 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Music Playlist Manager</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <h1>♫ Music Playlist Manager</h1>
+  <p>Doubly Linked List Based Music Player</p>
+</header>
+
+<main>
+  <section class="player">
+    <div class="cover">♫</div>
+    <h2 id="currentSong">No song selected</h2>
+    <p id="currentArtist">Add songs to begin</p>
+
+    <audio id="audio" controls></audio>
+
+    <div class="controls">
+      <button onclick="previousSong()">⏮ Previous</button>
+      <button onclick="playPause()">▶ Play / Pause</button>
+      <button onclick="nextSong()">Next ⏭</button>
+    </div>
+  </section>
+
+  <section class="library">
+    <h2>Your Playlist</h2>
+
+    <div class="add-form">
+      <input id="songName" placeholder="Song title">
+      <input id="artistName" placeholder="Artist name">
+      <input id="songURL" placeholder="Direct audio URL (optional)">
+      <button onclick="insertSong()">+ Add Song</button>
+    </div>
+
+    <div id="playlist"></div>
+  </section>
+
+  <section class="visual">
+    <h2>Doubly Linked List Visualization</h2>
+    <p id="listView">NULL ⇄ Empty ⇄ NULL</p>
+    <p id="headTail">HEAD: NULL | TAIL: NULL</p>
+  </section>
+
+  <section class="explanation">
+    <h2>Why Doubly Linked List?</h2>
+    <p>A doubly linked list contains two pointers in each node:
+      <b>prev</b> and <b>next</b>. It supports forward and backward
+      traversal, making it suitable for music playlists.</p>
+    <p>A singly linked list only has a next pointer. To move
+      backward, we would need to start again from the head.</p>
+  </section>
+</main>
+
+<script src="script.js"></script>
+</body>
+</html>
