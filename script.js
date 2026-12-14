@@ -18,7 +18,6 @@ class Playlist {
     this.current = null;
   }
 
-  // INSERT SONG AT END
   insert(song, artist, url) {
     let newNode = new Node(song, artist, url);
 
@@ -32,7 +31,6 @@ class Playlist {
     }
   }
 
-  // DELETE SONG
   delete(song) {
     let temp = this.head;
 
@@ -42,23 +40,17 @@ class Playlist {
 
     if (temp === null) return false;
 
-    if (temp.prev !== null) {
-      temp.prev.next = temp.next;
-    } else {
-      this.head = temp.next;
-    }
+    if (temp.prev) temp.prev.next = temp.next;
+    else this.head = temp.next;
 
-    if (temp.next !== null) {
-      temp.next.prev = temp.prev;
-    } else {
-      this.tail = temp.prev;
-    }
+    if (temp.next) temp.next.prev = temp.prev;
+    else this.tail = temp.prev;
 
     if (this.current === temp) {
       this.current = temp.next || temp.prev;
     }
 
-    if (this.head === null) {
+    if (!this.head) {
       this.tail = null;
       this.current = null;
     }
@@ -66,7 +58,6 @@ class Playlist {
     return true;
   }
 
-  // FORWARD TRAVERSAL
   forward() {
     if (this.current && this.current.next) {
       this.current = this.current.next;
@@ -74,7 +65,6 @@ class Playlist {
     return this.current;
   }
 
-  // BACKWARD TRAVERSAL
   backward() {
     if (this.current && this.current.prev) {
       this.current = this.current.prev;
@@ -85,16 +75,89 @@ class Playlist {
 
 const playlist = new Playlist();
 
-const audio = document.getElementById("audio");
+// YOUTUBE PLAYER
+let youtubePlayer = null;
+let youtubeReady = false;
+let pendingVideoId = null;
+let pendingAutoplay = false;
 
-// INSERTION
+// LOAD YOUTUBE API
+let tag = document.createElement("script");
+tag.src = "https://www.youtube.com/iframe_api";
+document.head.appendChild(tag);
+
+// YOUTUBE API CALLBACK
+window.onYouTubeIframeAPIReady = function () {
+  youtubePlayer = new YT.Player("youtubePlayer", {
+    height: "200",
+    width: "100%",
+    videoId: "",
+    playerVars: {
+      playsinline: 1,
+      rel: 0
+    },
+    events: {
+      onReady: function () {
+        youtubeReady = true;
+
+        if (pendingVideoId) {
+          if (pendingAutoplay) {
+            youtubePlayer.loadVideoById(pendingVideoId);
+          } else {
+            youtubePlayer.cueVideoById(pendingVideoId);
+          }
+        }
+      },
+
+      onStateChange: function (event) {
+        // Automatically play next song when current song ends
+        if (event.data === YT.PlayerState.ENDED) {
+          nextSong();
+        }
+      }
+    }
+  });
+};
+
+// EXTRACT YOUTUBE VIDEO ID
+function getYouTubeID(url) {
+  try {
+    let link = new URL(url);
+    let id = "";
+
+    if (link.hostname.includes("youtu.be")) {
+      id = link.pathname.slice(1);
+    } else if (link.searchParams.get("v")) {
+      id = link.searchParams.get("v");
+    } else {
+      let parts = link.pathname.split("/");
+      let index = parts.findIndex(part =>
+        ["embed", "shorts", "live"].includes(part)
+      );
+
+      if (index !== -1) id = parts[index + 1];
+    }
+
+    return /^[a-zA-Z0-9_-]{11}$/.test(id) ? id : null;
+
+  } catch (error) {
+    return null;
+  }
+}
+
+// INSERT SONG
 function insertSong() {
   let name = document.getElementById("songName").value.trim();
   let artist = document.getElementById("artistName").value.trim();
   let url = document.getElementById("songURL").value.trim();
 
-  if (!name || !artist) {
-    alert("Enter song name and artist!");
+  if (!name || !artist || !url) {
+    alert("Enter song name, artist and YouTube URL!");
+    return;
+  }
+
+  if (!getYouTubeID(url)) {
+    alert("Please enter a valid YouTube video link!");
     return;
   }
 
@@ -105,15 +168,37 @@ function insertSong() {
   document.getElementById("songURL").value = "";
 
   displayPlaylist();
+
+  if (playlist.current && playlist.current.song === name) {
+    loadSong(false);
+  }
 }
 
-// DELETION
+// DELETE SONG
 function deleteSong(name) {
-  if (playlist.delete(name)) {
-    displayPlaylist();
-  } else {
-    alert("Song not found");
+  let temp = playlist.head;
+  let target = null;
+
+  while (temp) {
+    if (temp.song === name) {
+      target = temp;
+      break;
+    }
+    temp = temp.next;
   }
+
+  if (!target) {
+    alert("Song not found");
+    return;
+  }
+
+  let wasCurrent = target === playlist.current;
+
+  playlist.delete(name);
+
+  if (wasCurrent) loadSong(false);
+
+  displayPlaylist();
 }
 
 // DISPLAY PLAYLIST
@@ -124,30 +209,33 @@ function displayPlaylist() {
   output.innerHTML = "";
 
   while (temp !== null) {
+    let songNode = temp;
     let div = document.createElement("div");
     div.className = "song";
 
-    if (temp === playlist.current) {
+    if (songNode === playlist.current) {
       div.classList.add("active");
     }
 
     let info = document.createElement("span");
     info.className = "song-info";
-    info.textContent = temp.song + " - " + temp.artist;
+    info.textContent = songNode.song + " - " + songNode.artist;
 
     let controls = document.createElement("div");
 
     let play = document.createElement("button");
     play.textContent = "Play";
-    play.onclick = () => {
-      playlist.current = temp;
-      loadSong();
+    play.onclick = function () {
+      playlist.current = songNode;
+      loadSong(true);
       displayPlaylist();
     };
 
     let remove = document.createElement("button");
     remove.textContent = "Delete";
-    remove.onclick = () => deleteSong(temp.song);
+    remove.onclick = function () {
+      deleteSong(songNode.song);
+    };
 
     controls.append(play, remove);
     div.append(info, controls);
@@ -160,12 +248,18 @@ function displayPlaylist() {
 }
 
 // LOAD CURRENT SONG
-function loadSong() {
+function loadSong(autoplay = false) {
   if (!playlist.current) {
-    document.getElementById("currentSong").textContent = "No song selected";
-    document.getElementById("currentArtist").textContent = "Add songs to begin";
-    audio.removeAttribute("src");
-    audio.load();
+    document.getElementById("currentSong").textContent =
+      "No song selected";
+
+    document.getElementById("currentArtist").textContent =
+      "Add songs to begin";
+
+    pendingVideoId = null;
+
+    if (youtubeReady) youtubePlayer.stopVideo();
+
     return;
   }
 
@@ -175,12 +269,22 @@ function loadSong() {
   document.getElementById("currentArtist").textContent =
     playlist.current.artist;
 
-  if (playlist.current.url) {
-    audio.src = playlist.current.url;
-    audio.load();
-  } else {
-    audio.removeAttribute("src");
-    audio.load();
+  let videoId = getYouTubeID(playlist.current.url);
+
+  if (!videoId) {
+    alert("This song does not have a valid YouTube link.");
+    return;
+  }
+
+  pendingVideoId = videoId;
+  pendingAutoplay = autoplay;
+
+  if (youtubeReady) {
+    if (autoplay) {
+      youtubePlayer.loadVideoById(videoId);
+    } else {
+      youtubePlayer.cueVideoById(videoId);
+    }
   }
 }
 
@@ -191,22 +295,32 @@ function playPause() {
     return;
   }
 
-  if (!playlist.current.url) {
-    alert("Add a direct audio URL to play this song.");
+  if (!getYouTubeID(playlist.current.url)) {
+    alert("Add a valid YouTube link!");
     return;
   }
 
-  if (audio.paused) {
-    audio.play().catch(() => alert("Audio could not be played."));
+  if (!youtubeReady) {
+    pendingAutoplay = true;
+    pendingVideoId = getYouTubeID(playlist.current.url);
+    return;
+  }
+
+  let state = youtubePlayer.getPlayerState();
+
+  if (state === YT.PlayerState.PLAYING) {
+    youtubePlayer.pauseVideo();
   } else {
-    audio.pause();
+    youtubePlayer.loadVideoById(
+      getYouTubeID(playlist.current.url)
+    );
   }
 }
 
 // NEXT SONG
 function nextSong() {
   if (playlist.forward()) {
-    loadSong();
+    loadSong(true);
     displayPlaylist();
   }
 }
@@ -214,13 +328,10 @@ function nextSong() {
 // PREVIOUS SONG
 function previousSong() {
   if (playlist.backward()) {
-    loadSong();
+    loadSong(true);
     displayPlaylist();
   }
 }
-
-// AUTOMATIC NEXT SONG
-audio.addEventListener("ended", nextSong);
 
 // LINKED LIST VISUALIZATION
 function updateVisualization() {
@@ -233,8 +344,9 @@ function updateVisualization() {
   }
 
   document.getElementById("listView").textContent =
-    songs.length ? "NULL ⇄ " + songs.join(" ⇄ ") + " ⇄ NULL"
-                 : "NULL ⇄ Empty ⇄ NULL";
+    songs.length
+      ? "NULL ⇄ " + songs.join(" ⇄ ") + " ⇄ NULL"
+      : "NULL ⇄ Empty ⇄ NULL";
 
   document.getElementById("headTail").textContent =
     "HEAD: " + (playlist.head?.song || "NULL") +
