@@ -147,3 +147,19 @@ input {
     flex-wrap: wrap;
   }
 }
+.video-section {
+  margin-top: 25px;
+}
+
+#youtubePlayer {
+  width: 100%;
+  max-width: 650px;
+  margin: 20px auto;
+  overflow: hidden;
+  border-radius: 12px;
+}
+
+#youtubePlayer iframe {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+}
