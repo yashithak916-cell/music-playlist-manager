@@ -1,0 +1,149 @@
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #121212;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+header {
+  background: #080808;
+  padding: 25px;
+  text-align: center;
+  border-bottom: 2px solid #1db954;
+}
+
+header h1 {
+  color: #1db954;
+  margin: 0;
+}
+
+header p {
+  color: #aaa;
+}
+
+main {
+  max-width: 950px;
+  margin: auto;
+  padding: 20px;
+}
+
+section {
+  background: #202020;
+  padding: 25px;
+  margin: 20px 0;
+  border-radius: 15px;
+}
+
+.player {
+  text-align: center;
+}
+
+.cover {
+  width: 130px;
+  height: 130px;
+  margin: auto;
+  background: linear-gradient(135deg, #1db954, #164b32);
+  border-radius: 15px;
+  display: grid;
+  place-items: center;
+  font-size: 65px;
+}
+
+audio {
+  width: 100%;
+  margin: 20px 0;
+}
+
+button {
+  background: #1db954;
+  color: black;
+  border: none;
+  padding: 12px 16px;
+  margin: 5px;
+  border-radius: 25px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+button:hover {
+  background: #1ed760;
+}
+
+input {
+  padding: 12px;
+  margin: 5px;
+  border: none;
+  border-radius: 7px;
+  background: #333;
+  color: white;
+  max-width: 100%;
+}
+
+.add-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.add-form input {
+  flex: 1 1 180px;
+}
+
+.song {
+  background: #303030;
+  margin: 10px 0;
+  padding: 14px;
+  border-radius: 9px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.song.active {
+  border: 1px solid #1db954;
+}
+
+.song-info {
+  overflow-wrap: anywhere;
+}
+
+.song button {
+  flex-shrink: 0;
+}
+
+#listView {
+  color: #1db954;
+  font-weight: bold;
+  overflow-wrap: anywhere;
+}
+
+.explanation {
+  line-height: 1.7;
+  color: #ddd;
+}
+
+@media(max-width: 600px) {
+  main {
+    padding: 10px;
+  }
+
+  section {
+    padding: 16px;
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .song {
+    flex-wrap: wrap;
+  }
+}
