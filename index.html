@@ -2,193 +2,164 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Music Playlist Manager</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Music Playlist Manager</title>
 
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+<style>
+* { box-sizing: border-box; }
 
-        body {
-            font-family: Arial, sans-serif;
-            background: #121212;
-            color: white;
-            padding: 25px;
-        }
+body {
+    margin: 0;
+    padding: 25px;
+    background: #121212;
+    color: white;
+    font-family: Arial, sans-serif;
+}
 
-        .container {
-            max-width: 900px;
-            margin: auto;
-        }
+.container {
+    max-width: 900px;
+    margin: auto;
+}
 
-        h1 {
-            text-align: center;
-            color: #1db954;
-            margin-bottom: 25px;
-        }
+h1 {
+    text-align: center;
+    color: #1db954;
+}
 
-        .card {
-            background: #202020;
-            padding: 22px;
-            border-radius: 15px;
-            margin-bottom: 22px;
-        }
+.card {
+    background: #202020;
+    padding: 22px;
+    border-radius: 14px;
+    margin: 20px 0;
+}
 
-        h2 {
-            margin-bottom: 15px;
-            color: #1db954;
-        }
+h2 { color: #1db954; }
 
-        input {
-            width: 100%;
-            padding: 12px;
-            margin: 7px 0;
-            border: none;
-            border-radius: 7px;
-            background: #333;
-            color: white;
-            font-size: 15px;
-        }
+input {
+    width: 100%;
+    padding: 12px;
+    margin: 7px 0;
+    border: 0;
+    border-radius: 7px;
+    background: #333;
+    color: white;
+}
 
-        button {
-            padding: 11px 17px;
-            margin: 6px 4px 0 0;
-            border: none;
-            border-radius: 7px;
-            background: #1db954;
-            color: black;
-            font-weight: bold;
-            cursor: pointer;
-        }
+button {
+    background: #1db954;
+    color: black;
+    border: 0;
+    border-radius: 7px;
+    padding: 11px 17px;
+    margin: 5px;
+    font-weight: bold;
+    cursor: pointer;
+}
 
-        button:hover {
-            background: #17a34a;
-        }
+.player { text-align: center; }
 
-        .player {
-            text-align: center;
-        }
+.music-icon { font-size: 55px; }
 
-        .music-icon {
-            font-size: 55px;
-            margin: 12px;
-        }
+#currentSong { font-size: 22px; margin: 12px; }
 
-        #currentSong {
-            font-size: 22px;
-            margin: 10px;
-        }
+#currentArtist { color: #aaa; }
 
-        #currentArtist {
-            color: #aaa;
-            margin-bottom: 15px;
-        }
+.song-item {
+    background: #303030;
+    padding: 12px;
+    border-radius: 8px;
+    margin: 9px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+}
 
-        .controls button {
-            font-size: 18px;
-            padding: 12px 20px;
-        }
+.song-item.active { border: 2px solid #1db954; }
 
-        .song-item {
-            background: #303030;
-            padding: 13px;
-            border-radius: 8px;
-            margin: 9px 0;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 10px;
-        }
+.node {
+    display: inline-block;
+    padding: 13px;
+    margin: 7px;
+    background: #1db954;
+    color: black;
+    border-radius: 9px;
+    font-weight: bold;
+}
 
-        .song-item.active {
-            border: 2px solid #1db954;
-        }
+.arrow {
+    color: white;
+    font-size: 22px;
+}
 
-        .song-item button {
-            margin: 2px;
-        }
+.video-section {
+    margin-top: 45px;
+    text-align: center;
+}
 
-        #youtubePlayer {
-            width: 100%;
-            max-width: 650px;
-            margin: 20px auto;
-        }
+#youtubePlayer {
+    width: 100%;
+    max-width: 650px;
+    margin: 20px auto;
+}
 
-        #youtubePlayer iframe {
-            width: 100%;
-            max-width: 650px;
-        }
-
-        .video-section {
-            margin-top: 45px;
-            text-align: center;
-        }
-
-        .video-section p {
-            color: #aaa;
-        }
-    </style>
+#youtubePlayer iframe {
+    max-width: 100%;
+}
+</style>
 </head>
 
 <body>
-
 <div class="container">
 
-    <h1>🎵 Music Playlist Manager</h1>
+<h1>🎵 Music Playlist Manager</h1>
 
-    <section class="card player">
-        <div class="music-icon">🎧</div>
-        <h2>Now Playing</h2>
-        <div id="currentSong">No Song Selected</div>
-        <div id="currentArtist">Select a song from your playlist</div>
+<section class="card player">
+    <div class="music-icon">🎧</div>
+    <h2>Now Playing</h2>
+    <div id="currentSong">No Song Selected</div>
+    <div id="currentArtist">Select a song from your playlist</div>
 
-        <div class="controls">
-            <button onclick="previousSong()">⏮</button>
-            <button onclick="playPause()" id="playButton">▶</button>
-            <button onclick="nextSong()">⏭</button>
-        </div>
-    </section>
+    <div>
+        <button onclick="previousSong()">⏮</button>
+        <button onclick="playPause()" id="playButton">▶</button>
+        <button onclick="nextSong()">⏭</button>
+    </div>
+</section>
 
-    <section class="card">
-        <h2>Add New Song</h2>
+<section class="card">
+    <h2>Add New Song</h2>
+    <input id="songName" placeholder="Song name">
+    <input id="artistName" placeholder="Artist name">
+    <input id="songURL" placeholder="YouTube URL">
+    <button onclick="insertSong()">Add Song</button>
+</section>
 
-        <input type="text" id="songName" placeholder="Enter song name">
-        <input type="text" id="artistName" placeholder="Enter artist name">
-        <input type="text" id="songURL" placeholder="Paste YouTube video URL">
+<section class="card">
+    <h2>My Playlist</h2>
+    <div id="playlist"></div>
+</section>
 
-        <button onclick="insertSong()">Add Song</button>
-    </section>
+<section class="card">
+    <h2>Linked List Visualization</h2>
+    <div id="visualization">No songs added yet.</div>
+</section>
 
-    <section class="card">
-        <h2>My Playlist</h2>
-        <div id="playlist"></div>
-    </section>
+<section class="card">
+    <h2>Playlist Operations</h2>
+    <p>Insertion, deletion, forward traversal and backward traversal using a Doubly Linked List.</p>
+</section>
 
-    <section class="card">
-        <h2>Linked List Visualization</h2>
-        <div id="visualization"></div>
-    </section>
-
-    <section class="card">
-        <h2>Playlist Operations</h2>
-        <p>Insert, delete, forward traversal and backward traversal are performed using a Doubly Linked List.</p>
-        <button onclick="displayPlaylist()">Refresh Playlist</button>
-    </section>
-
-    <!-- YouTube video is placed at the bottom of the page -->
-    <section class="card video-section">
-        <h2>Song Video</h2>
-        <p>Scroll down to watch the currently playing song.</p>
-        <div id="youtubePlayer"></div>
-    </section>
+<!-- YouTube player stays at the bottom -->
+<section class="card video-section">
+    <h2>Song Video</h2>
+    <p>Scroll down to watch the currently playing song.</p>
+    <div id="youtubePlayer"></div>
+</section>
 
 </div>
 
 <script src="script.js"></script>
-
 </body>
 </html>
