@@ -163,3 +163,15 @@ input {
   width: 100%;
   aspect-ratio: 16 / 9;
 }
+.video-section {
+    margin-top: 40px;
+    padding: 20px;
+}
+
+#youtubePlayer {
+    width: 100%;
+    max-width: 650px;
+    margin: 20px auto;
+    overflow: hidden;
+    border-radius: 12px;
+}
