@@ -137,14 +137,7 @@ function previousSong() {
     }
 }
 
-function deleteSong(index) {
-    let node = head;
-
-    for (let i = 0; i < index; i++) {
-        if (!node) return;
-        node = node.next;
-    }
-
+function deleteSong(node) {
     if (!node) return;
 
     let wasCurrent = (node === current);
@@ -153,26 +146,29 @@ function deleteSong(index) {
         player.stopVideo();
     }
 
-    if (node.prev) {
+    // Connect previous node to next node
+    if (node.prev !== null) {
         node.prev.next = node.next;
     } else {
         head = node.next;
     }
 
-    if (node.next) {
+    // Connect next node to previous node
+    if (node.next !== null) {
         node.next.prev = node.prev;
     } else {
         tail = node.prev;
     }
 
+    // Select another song if current song was deleted
     if (wasCurrent) {
-        current = node.next || node.prev || head;
+        current = node.next || node.prev || null;
     }
 
     node.prev = null;
     node.next = null;
 
-    if (current) {
+    if (current !== null) {
         loadSong(current);
     } else {
         document.getElementById("currentSong").innerText = "No song selected";
@@ -183,7 +179,6 @@ function deleteSong(index) {
     displayPlaylist();
     updateVisualization();
 }
-
 function displayPlaylist() {
     let playlist = document.getElementById("playlist");
     playlist.innerHTML = "";
