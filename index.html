@@ -2,62 +2,193 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Music Playlist Manager</title>
-  <link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Music Playlist Manager</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #121212;
+            color: white;
+            padding: 25px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: #1db954;
+            margin-bottom: 25px;
+        }
+
+        .card {
+            background: #202020;
+            padding: 22px;
+            border-radius: 15px;
+            margin-bottom: 22px;
+        }
+
+        h2 {
+            margin-bottom: 15px;
+            color: #1db954;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 7px 0;
+            border: none;
+            border-radius: 7px;
+            background: #333;
+            color: white;
+            font-size: 15px;
+        }
+
+        button {
+            padding: 11px 17px;
+            margin: 6px 4px 0 0;
+            border: none;
+            border-radius: 7px;
+            background: #1db954;
+            color: black;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #17a34a;
+        }
+
+        .player {
+            text-align: center;
+        }
+
+        .music-icon {
+            font-size: 55px;
+            margin: 12px;
+        }
+
+        #currentSong {
+            font-size: 22px;
+            margin: 10px;
+        }
+
+        #currentArtist {
+            color: #aaa;
+            margin-bottom: 15px;
+        }
+
+        .controls button {
+            font-size: 18px;
+            padding: 12px 20px;
+        }
+
+        .song-item {
+            background: #303030;
+            padding: 13px;
+            border-radius: 8px;
+            margin: 9px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .song-item.active {
+            border: 2px solid #1db954;
+        }
+
+        .song-item button {
+            margin: 2px;
+        }
+
+        #youtubePlayer {
+            width: 100%;
+            max-width: 650px;
+            margin: 20px auto;
+        }
+
+        #youtubePlayer iframe {
+            width: 100%;
+            max-width: 650px;
+        }
+
+        .video-section {
+            margin-top: 45px;
+            text-align: center;
+        }
+
+        .video-section p {
+            color: #aaa;
+        }
+    </style>
 </head>
+
 <body>
 
-<header>
-  <h1>♫ Music Playlist Manager</h1>
-  <p>Doubly Linked List Based Music Player</p>
-</header>
+<div class="container">
 
-<main>
-  <h2>Song Video</h2>
-  <p>Scroll down to watch the currently playing song.</p>
-  <div id="youtubePlayer"></div>
-</section>
-  <p style="text-align:center;">Select a song to play</p>
+    <h1>🎵 Music Playlist Manager</h1>
+
+    <section class="card player">
+        <div class="music-icon">🎧</div>
+        <h2>Now Playing</h2>
+        <div id="currentSong">No Song Selected</div>
+        <div id="currentArtist">Select a song from your playlist</div>
+
+        <div class="controls">
+            <button onclick="previousSong()">⏮</button>
+            <button onclick="playPause()" id="playButton">▶</button>
+            <button onclick="nextSong()">⏭</button>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2>Add New Song</h2>
+
+        <input type="text" id="songName" placeholder="Enter song name">
+        <input type="text" id="artistName" placeholder="Enter artist name">
+        <input type="text" id="songURL" placeholder="Paste YouTube video URL">
+
+        <button onclick="insertSong()">Add Song</button>
+    </section>
+
+    <section class="card">
+        <h2>My Playlist</h2>
+        <div id="playlist"></div>
+    </section>
+
+    <section class="card">
+        <h2>Linked List Visualization</h2>
+        <div id="visualization"></div>
+    </section>
+
+    <section class="card">
+        <h2>Playlist Operations</h2>
+        <p>Insert, delete, forward traversal and backward traversal are performed using a Doubly Linked List.</p>
+        <button onclick="displayPlaylist()">Refresh Playlist</button>
+    </section>
+
+    <!-- YouTube video is placed at the bottom of the page -->
+    <section class="card video-section">
+        <h2>Song Video</h2>
+        <p>Scroll down to watch the currently playing song.</p>
+        <div id="youtubePlayer"></div>
+    </section>
+
 </div>
 
-    <div class="controls">
-      <button onclick="previousSong()">⏮ Previous</button>
-      <button onclick="playPause()">▶ Play / Pause</button>
-      <button onclick="nextSong()">Next ⏭</button>
-    </div>
-  </section>
-
-  <section class="library">
-    <h2>Your Playlist</h2>
-
-    <div class="add-form">
-      <input id="songName" placeholder="Song title">
-      <input id="artistName" placeholder="Artist name">
-      <input id="songURL" placeholder="Direct audio URL (optional)">
-      <button onclick="insertSong()">+ Add Song</button>
-    </div>
-
-    <div id="playlist"></div>
-  </section>
-
-  <section class="visual">
-    <h2>Doubly Linked List Visualization</h2>
-    <p id="listView">NULL ⇄ Empty ⇄ NULL</p>
-    <p id="headTail">HEAD: NULL | TAIL: NULL</p>
-  </section>
-
-  <section class="explanation">
-    <h2>Why Doubly Linked List?</h2>
-    <p>A doubly linked list contains two pointers in each node:
-      <b>prev</b> and <b>next</b>. It supports forward and backward
-      traversal, making it suitable for music playlists.</p>
-    <p>A singly linked list only has a next pointer. To move
-      backward, we would need to start again from the head.</p>
-  </section>
-</main>
-
 <script src="script.js"></script>
+
 </body>
 </html>
