@@ -1,10 +1,4 @@
 
-let head = null;
-let tail = null;
-let current = null;
-let player = null;
-let playerReady = false;
-
 class Node {
     constructor(song, artist, url) {
         this.song = song;
@@ -15,49 +9,38 @@ class Node {
     }
 }
 
+let head = null;
+let tail = null;
+let current = null;
+let player = null;
+let playerReady = false;
+
 function getVideoId(url) {
     try {
-        const parsed = new URL(url);
-
-        if (parsed.hostname.includes("youtu.be")) {
-            return parsed.pathname.substring(1);
+        let link = new URL(url);
+        if (link.hostname.includes("youtu.be")) {
+            return link.pathname.substring(1);
         }
-
-        if (parsed.hostname.includes("youtube.com")) {
-            if (parsed.pathname === "/watch") {
-                return parsed.searchParams.get("v");
-            }
-
-            const parts = parsed.pathname.split("/");
-            if (["embed", "shorts", "live"].includes(parts[1])) {
-                return parts[2];
-            }
-        }
-    } catch (error) {
+        return link.searchParams.get("v") ||
+            link.pathname.split("/").filter(Boolean).pop();
+    } catch {
         return null;
     }
-
-    return null;
 }
 
 function insertSong() {
-    const song = document.getElementById("songName").value.trim();
-    const artist = document.getElementById("artistName").value.trim();
-    const url = document.getElementById("songURL").value.trim();
+    let song = document.getElementById("songName").value.trim();
+    let artist = document.getElementById("artistName").value.trim();
+    let url = document.getElementById("songURL").value.trim();
 
     if (!song || !artist || !url) {
-        alert("Please enter all song details.");
+        alert("Please enter song name, artist and YouTube URL.");
         return;
     }
 
-    if (!getVideoId(url)) {
-        alert("Enter a valid YouTube URL.");
-        return;
-    }
+    let newNode = new Node(song, artist, url);
 
-    const newNode = new Node(song, artist, url);
-
-    if (!head) {
+    if (head === null) {
         head = tail = current = newNode;
     } else {
         tail.next = newNode;
@@ -71,88 +54,70 @@ function insertSong() {
 
     displayPlaylist();
     updateVisualization();
-
-    if (current === newNode) {
-        loadSong(newNode);
-    }
 }
 
 function loadYouTubeAPI() {
-    if (window.YT && window.YT.Player) {
-        createPlayer();
-        return;
-    }
-
-    if (document.getElementById("youtube-api-script")) return;
-
-    const script = document.createElement("script");
-    script.id = "youtube-api-script";
-    script.src = "https://www.youtube.com/iframe_api";
-    document.head.appendChild(script);
+    let tag = document.createElement("script");
+    tag.src = "https://www.youtube.com/iframe_api";
+    document.body.appendChild(tag);
 }
 
 window.onYouTubeIframeAPIReady = function () {
-    createPlayer();
-};
-
-function createPlayer() {
-    if (player) return;
-
     player = new YT.Player("youtubePlayer", {
-        height: "366",
-        width: "650",
+        height: "250",
+        width: "100%",
         videoId: "",
-        playerVars: {
-            controls: 1,
-            playsinline: 1,
-            rel: 0
-        },
         events: {
             onReady: function () {
                 playerReady = true;
-                if (current) loadSong(current);
             },
             onStateChange: onPlayerStateChange
         }
     });
-}
+};
 
 function loadSong(node) {
     if (!node) return;
 
     current = node;
 
-    document.getElementById("currentSong").textContent = node.song;
-    document.getElementById("currentArtist").textContent = node.artist;
+    document.getElementById("currentSong").innerText = node.song;
+    document.getElementById("currentArtist").innerText = node.artist;
+
+    if (playerReady) {
+        let videoId = getVideoId(node.url);
+        if (videoId) {
+            player.loadVideoById(videoId);
+        }
+    }
 
     displayPlaylist();
     updateVisualization();
-
-    if (playerReady) {
-        player.loadVideoById(getVideoId(node.url));
-    }
 }
 
 function playPause() {
-    if (!current || !playerReady) {
-        alert("Please select a song first.");
+    if (!current) return;
+
+    if (!playerReady) {
+        alert("YouTube player is still loading. Please try again.");
         return;
     }
 
-    const state = player.getPlayerState();
+    let state = player.getPlayerState();
 
     if (state === YT.PlayerState.PLAYING ||
         state === YT.PlayerState.BUFFERING) {
         player.pauseVideo();
     } else {
-        player.playVideo();
+        let videoId = getVideoId(current.url);
+        if (videoId) {
+            player.loadVideoById(videoId);
+        }
     }
 }
 
 function onPlayerStateChange(event) {
-    const button = document.getElementById("playButton");
-
-    button.textContent =
+    document.getElementById("playButton").innerText =
         event.data === YT.PlayerState.PLAYING ? "⏸" : "▶";
 
     if (event.data === YT.PlayerState.ENDED) {
@@ -161,209 +126,142 @@ function onPlayerStateChange(event) {
 }
 
 function nextSong() {
-    if (!current || !current.next) {
-        alert("No next song available.");
-        return;
+    if (current && current.next) {
+        loadSong(current.next);
     }
-
-    loadSong(current.next);
 }
 
 function previousSong() {
-    if (!current || !current.prev) {
-        alert("No previous song available.");
-        return;
+    if (current && current.prev) {
+        loadSong(current.prev);
     }
-
-    loadSong(current.prev);
 }
 
 function deleteSong(index) {
-    let temp = head;
+    let node = head;
 
     for (let i = 0; i < index; i++) {
-        if (temp === null) return;
-        temp = temp.next;
+        if (!node) return;
+        node = node.next;
     }
 
-    if (temp === null) return;
+    if (!node) return;
 
-    // If deleting the current song, stop playback
-    if (temp === current && player && playerReady) {
+    let wasCurrent = (node === current);
+
+    if (wasCurrent && playerReady) {
         player.stopVideo();
-        current = null;
     }
 
-    // Update previous node
-    if (temp.prev !== null) {
-        temp.prev.next = temp.next;
+    if (node.prev) {
+        node.prev.next = node.next;
     } else {
-        head = temp.next;
+        head = node.next;
     }
 
-    // Update next node
-    if (temp.next !== null) {
-        temp.next.prev = temp.prev;
+    if (node.next) {
+        node.next.prev = node.prev;
     } else {
-        tail = temp.prev;
+        tail = node.prev;
     }
 
-    // Update current song if needed
-    if (current === null) {
-        current = head;
+    if (wasCurrent) {
+        current = node.next || node.prev || head;
     }
 
-    if (current === temp) {
-        current = head;
-    }
+    node.prev = null;
+    node.next = null;
 
-    displayPlaylist();
-    updateVisualization();
-
-    if (current !== null) {
+    if (current) {
         loadSong(current);
     } else {
         document.getElementById("currentSong").innerText = "No song selected";
         document.getElementById("currentArtist").innerText = "";
+        document.getElementById("playButton").innerText = "▶";
     }
+
+    displayPlaylist();
+    updateVisualization();
 }
+
 function displayPlaylist() {
-    const playlist = document.getElementById("playlist");
+    let playlist = document.getElementById("playlist");
     playlist.innerHTML = "";
 
     let temp = head;
     let index = 0;
 
     while (temp) {
-        const node = temp;
-        const item = document.createElement("div");
+        let songNode = temp;
+        let item = document.createElement("div");
         item.className = "song-item";
 
-        if (node === current) {
-            item.classList.add("active");
-        }
+        let details = document.createElement("span");
+        details.innerText = songNode.song + " - " + songNode.artist;
 
-        const details = document.createElement("span");
-        details.textContent = "🎵 " + node.song + " - " + node.artist;
-
-        const controls = document.createElement("div");
-
-        const selectButton = document.createElement("button");
-        selectButton.textContent = "Select";
-        selectButton.onclick = function () {
-            loadSong(node);
+        let playBtn = document.createElement("button");
+        playBtn.innerText = "Play";
+        playBtn.onclick = function () {
+            loadSong(songNode);
         };
 
-        const deleteButton = document.createElement("button");
-        deleteButton.textContent = "Delete";
-        deleteButton.onclick = function () {
+        let deleteBtn = document.createElement("button");
+        deleteBtn.innerText = "Delete";
+        deleteBtn.onclick = function () {
             deleteSong(index);
         };
 
-        controls.appendChild(selectButton);
-        controls.appendChild(deleteButton);
-
         item.appendChild(details);
-        item.appendChild(controls);
+        item.appendChild(playBtn);
+        item.appendChild(deleteBtn);
         playlist.appendChild(item);
 
         temp = temp.next;
         index++;
     }
-
-    if (!head) {
-        playlist.textContent = "Your playlist is empty.";
-    }
 }
 
-// FIXED LINKED LIST VISUALIZATION
 function updateVisualization() {
-    const area = document.getElementById("visualization");
-
-    if (!area) {
-        console.error("Visualization element not found!");
-        return;
-    }
-
+    let area = document.getElementById("visualization");
     area.innerHTML = "";
 
-    const heading = document.createElement("p");
-    heading.textContent = "HEAD → First Node → Last Node ← TAIL";
-    heading.style.color = "#1db954";
-    heading.style.fontWeight = "bold";
-    heading.style.marginBottom = "15px";
-    area.appendChild(heading);
-
     if (!head) {
-        const empty = document.createElement("p");
-        empty.textContent = "No songs added yet.";
-        empty.style.color = "#aaa";
-        area.appendChild(empty);
+        area.innerText = "No songs added yet.";
         return;
     }
 
-    const diagram = document.createElement("div");
-    diagram.style.display = "flex";
-    diagram.style.flexWrap = "wrap";
-    diagram.style.alignItems = "center";
-    diagram.style.gap = "8px";
-    diagram.style.padding = "12px 0";
-
     let temp = head;
-    let count = 0;
+    let diagram = document.createElement("div");
+    diagram.className = "diagram";
 
     while (temp) {
-        const nodeBox = document.createElement("div");
+        let nodeBox = document.createElement("div");
+        nodeBox.className = "node";
 
-        nodeBox.style.background = temp === current ? "#1db954" : "#303030";
-        nodeBox.style.color = temp === current ? "#000" : "#fff";
-        nodeBox.style.border = "2px solid #1db954";
-        nodeBox.style.borderRadius = "10px";
-        nodeBox.style.padding = "12px";
-        nodeBox.style.minWidth = "120px";
-        nodeBox.style.textAlign = "center";
+        if (temp === current) {
+            nodeBox.classList.add("active");
+        }
 
-        const songName = document.createElement("div");
-        songName.textContent = temp.song;
-        songName.style.fontWeight = "bold";
-
-        const prevText = document.createElement("small");
-        prevText.textContent = "PREV: " + (temp.prev ? "●" : "NULL");
-
-        const nextText = document.createElement("small");
-        nextText.textContent = "NEXT: " + (temp.next ? "●" : "NULL");
-
-        nodeBox.appendChild(prevText);
-        nodeBox.appendChild(document.createElement("br"));
-        nodeBox.appendChild(songName);
-        nodeBox.appendChild(document.createElement("br"));
-        nodeBox.appendChild(nextText);
+        nodeBox.innerHTML =
+            "<div>PREV: " + (temp.prev ? "●" : "NULL") + "</div>" +
+            "<strong>" + temp.song + "</strong>" +
+            "<div>NEXT: " + (temp.next ? "●" : "NULL") + "</div>";
 
         diagram.appendChild(nodeBox);
 
         if (temp.next) {
-            const arrow = document.createElement("span");
-            arrow.textContent = " ⇄ ";
-            arrow.style.color = "#1db954";
-            arrow.style.fontSize = "25px";
+            let arrow = document.createElement("span");
+            arrow.className = "arrow";
+            arrow.innerText = "⇄";
             diagram.appendChild(arrow);
         }
 
         temp = temp.next;
-        count++;
     }
 
     area.appendChild(diagram);
-
-    const total = document.createElement("p");
-    total.textContent = "Total Nodes: " + count;
-    total.style.color = "#1db954";
-    total.style.marginTop = "15px";
-
-    area.appendChild(total);
 }
-
-// Initial display
+    
 displayPlaylist();
 updateVisualization();
 loadYouTubeAPI();
