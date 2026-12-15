@@ -180,49 +180,53 @@ function previousSong() {
 
 function deleteSong(index) {
     let temp = head;
-    let count = 0;
 
-    while (temp && count < index) {
+    for (let i = 0; i < index; i++) {
+        if (temp === null) return;
         temp = temp.next;
-        count++;
     }
 
-    if (!temp) return;
+    if (temp === null) return;
 
-    const deleted = temp;
+    // If deleting the current song, stop playback
+    if (temp === current && player && playerReady) {
+        player.stopVideo();
+        current = null;
+    }
 
-    if (deleted.prev) {
-        deleted.prev.next = deleted.next;
+    // Update previous node
+    if (temp.prev !== null) {
+        temp.prev.next = temp.next;
     } else {
-        head = deleted.next;
+        head = temp.next;
     }
 
-    if (deleted.next) {
-        deleted.next.prev = deleted.prev;
+    // Update next node
+    if (temp.next !== null) {
+        temp.next.prev = temp.prev;
     } else {
-        tail = deleted.prev;
+        tail = temp.prev;
     }
 
-    if (current === deleted) {
-        current = deleted.next || deleted.prev || null;
+    // Update current song if needed
+    if (current === null) {
+        current = head;
+    }
 
-        if (current) {
-            loadSong(current);
-        } else {
-            if (playerReady) player.stopVideo();
-
-            document.getElementById("currentSong").textContent =
-                "No Song Selected";
-            document.getElementById("currentArtist").textContent =
-                "Select a song from your playlist";
-            document.getElementById("playButton").textContent = "▶";
-        }
+    if (current === temp) {
+        current = head;
     }
 
     displayPlaylist();
     updateVisualization();
-}
 
+    if (current !== null) {
+        loadSong(current);
+    } else {
+        document.getElementById("currentSong").innerText = "No song selected";
+        document.getElementById("currentArtist").innerText = "";
+    }
+}
 function displayPlaylist() {
     const playlist = document.getElementById("playlist");
     playlist.innerHTML = "";
